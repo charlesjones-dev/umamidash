@@ -96,4 +96,30 @@ describe('parseSettings', () => {
     const result = parseSettings({ ...base, HUB: {}, POLL_INTERVAL_MS: '15000' })
     expect(result.ok && result.settings.pollIntervalMs).toBe(15000)
   })
+
+  it('accepts Worker variables of type JSON, which arrive parsed', () => {
+    const result = parseSettings({
+      ...base,
+      UMAMI_WEBSITES: [{ id: 'a', name: 'A' }, { id: 'b' }],
+      GRID_COLUMNS: 4,
+      GRID_ROWS: 3,
+      POLL_INTERVAL_MS: 30000,
+    })
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.settings).toMatchObject({
+      websites: [
+        { id: 'a', name: 'A' },
+        { id: 'b', name: 'b' },
+      ],
+      columns: 4,
+      rows: 3,
+      pollIntervalMs: 30000,
+    })
+  })
+
+  it('refuses a JSON website value that is not an array, instead of showing no sites', () => {
+    const result = parseSettings({ ...base, UMAMI_WEBSITES: { id: 'a' } })
+    expect(result.ok === false && result.errors[0]).toMatch(/must be a JSON array/)
+  })
 })

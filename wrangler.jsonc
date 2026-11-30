@@ -1,6 +1,6 @@
 // UmamiDash as a Cloudflare Worker. `pnpm deploy:worker` builds the SPA and
-// deploys the top-level config. Set the settings as secrets (README, "Deploy
-// to Cloudflare Workers"). Routes and custom domains stay out of this file: add
+// deploys the top-level config. Set the credentials as secrets and the other
+// settings as dashboard variables (README, "Deploy to Cloudflare Workers"). Routes and custom domains stay out of this file: add
 // them in the dashboard or through the API, so a deploy never changes them.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
@@ -33,7 +33,8 @@
     // service binding instead of UMAMI_API_ENDPOINT, and is served only by a
     // route or custom domain. Environments don't inherit bindings or vars,
     // and rename the Worker unless `name` is set, so everything is repeated
-    // here. The settings are secrets, so there are no vars to repeat.
+    // here. The settings live in the dashboard, and the top-level `keep_vars`
+    // keeps them for this environment too, so there are no vars to repeat.
     "service-binding": {
       "name": "umamidash",
       "workers_dev": false,

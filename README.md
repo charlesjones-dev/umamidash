@@ -86,14 +86,12 @@ The Worker needs no server of your own. On the Workers Free plan it fits well in
 
    The `pnpm` scripts deploy the top-level config (`--env=""`). The environment `service-binding` in `wrangler.jsonc` is for an Umami that runs as a Worker (see "Reaching Umami from the Worker").
 
-3. Set the settings as secrets. Put them in a JSON file outside the repo, then upload them in one step:
+3. Set the credentials as secrets. Put them in a JSON file outside the repo, then upload them in one step:
 
    ```json
    {
-     "UMAMI_API_ENDPOINT": "https://analytics.example.com",
      "UMAMI_USERNAME": "dashboard",
-     "UMAMI_PASSWORD": "…",
-     "UMAMI_WEBSITES": "[{\"id\":\"website-uuid\",\"name\":\"Example\"}]"
+     "UMAMI_PASSWORD": "…"
    }
    ```
 
@@ -101,7 +99,7 @@ The Worker needs no server of your own. On the Workers Free plan it fits well in
    pnpm wrangler secret bulk ~/umamidash-secrets.json --env=""
    ```
 
-   Add any optional variable from the table below the same way. Until the required ones are set, `GET /api/health` answers 503.
+   Set the other settings as variables in the dashboard, so you can read and change them there: Workers & Pages → `umamidash` → Settings → Variables and Secrets → Add. Give `UMAMI_WEBSITES` the type JSON and a value such as `[{"id":"website-uuid","name":"Example"}]`. The dashboard then checks the JSON when you save it. Give `UMAMI_API_ENDPOINT`, `UMAMI_PUBLIC_URL`, `GRID_COLUMNS`, `GRID_ROWS` and `POLL_INTERVAL_MS` the type Text. `wrangler.jsonc` sets `keep_vars`, so a deploy keeps these variables. Set `CARTO_API_KEY` as a secret. A secret and a variable can't have the same name, so to turn a secret into a variable, delete the secret and add the variable in the same save. Until the required settings are set, `GET /api/health` answers 503.
 
 4. Protect the dashboard. The app has no login of its own, so put [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/applications/configure-apps/self-hosted-public-app/) in front of it:
    - For the workers.dev address: Workers & Pages → `umamidash` → Settings → Domains & Routes → workers.dev → Enable Cloudflare Access.

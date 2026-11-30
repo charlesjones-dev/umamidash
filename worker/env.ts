@@ -11,10 +11,11 @@ export interface Env {
   UMAMI_PUBLIC_URL?: string
   UMAMI_USERNAME?: string
   UMAMI_PASSWORD?: string
-  UMAMI_WEBSITES?: string
-  GRID_COLUMNS?: string
-  GRID_ROWS?: string
-  POLL_INTERVAL_MS?: string
+  /** JSON text, or the parsed array when the dashboard variable has the type JSON. */
+  UMAMI_WEBSITES?: string | unknown[]
+  GRID_COLUMNS?: string | number
+  GRID_ROWS?: string | number
+  POLL_INTERVAL_MS?: string | number
   CARTO_API_KEY?: string
 
   /** Cloudflare Access application audience (AUD) tag. With ACCESS_TEAM_DOMAIN, turns the check on. */

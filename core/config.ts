@@ -31,10 +31,12 @@ export type SettingsResult =
  * the binding use its host.
  */
 export function parseSettings(env: object, options: { serviceBinding?: boolean } = {}): SettingsResult {
-  // Only string values count, so a Worker can pass its `env` with its bindings.
+  // Only strings and numbers count, so a Worker can pass its `env` with its
+  // bindings. A Worker variable of type JSON arrives parsed: `2` is a number.
   const values = env as Readonly<Record<string, unknown>>
   const raw = (name: string): string | undefined => {
     const value = values[name]
+    if (typeof value === 'number' && Number.isFinite(value)) return String(value)
     return typeof value === 'string' && value.trim() !== '' ? value : undefined
   }
   const read = (name: string): string | undefined => raw(name)?.trim()
@@ -58,7 +60,12 @@ export function parseSettings(env: object, options: { serviceBinding?: boolean }
     errors.push('UMAMI_PUBLIC_URL must be an http:// or https:// URL when the UMAMI service binding is used')
   }
 
-  const websites = parseWebsites(read('UMAMI_WEBSITES') ?? '[]', errors)
+  // A Worker variable of type JSON arrives as the parsed array.
+  const websitesValue = values.UMAMI_WEBSITES
+  const websites = parseWebsites(
+    typeof websitesValue === 'string' || websitesValue === undefined ? (read('UMAMI_WEBSITES') ?? '[]') : websitesValue,
+    errors,
+  )
 
   const columns = parseInteger(read('GRID_COLUMNS'), 3, 'GRID_COLUMNS', errors)
   const rows = parseInteger(read('GRID_ROWS'), 2, 'GRID_ROWS', errors)
@@ -112,13 +119,16 @@ export function isConfiguredWebsite(settings: Settings, websiteId: string): bool
 
 const WEBSITES_FORMAT = 'Expected: [{"id":"uuid","name":"Display Name"}]'
 
-function parseWebsites(json: string, errors: string[]): Website[] | null {
-  let parsed: unknown
-  try {
-    parsed = JSON.parse(json)
-  } catch {
-    errors.push(`UMAMI_WEBSITES is not valid JSON. ${WEBSITES_FORMAT}`)
-    return null
+/** Reads the JSON text, or the value a Worker variable of type JSON already parsed. */
+function parseWebsites(value: unknown, errors: string[]): Website[] | null {
+  let parsed = value
+  if (typeof value === 'string') {
+    try {
+      parsed = JSON.parse(value)
+    } catch {
+      errors.push(`UMAMI_WEBSITES is not valid JSON. ${WEBSITES_FORMAT}`)
+      return null
+    }
   }
   if (!Array.isArray(parsed) || !parsed.every((item) => isRecord(item) && typeof item.id === 'string')) {
     errors.push(`UMAMI_WEBSITES must be a JSON array of objects, each with a string "id". ${WEBSITES_FORMAT}`)
